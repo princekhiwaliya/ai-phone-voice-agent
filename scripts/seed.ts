@@ -20,47 +20,84 @@ const DAY = 24 * 60 * 60 * 1000;
 const now = Date.now();
 const inDays = (d: number) => new Date(now + d * DAY);
 
-interface SeedCustomer {
+interface SeedContact {
   phone: string;
   name: string;
-  refNumber: string;
   dobDdmm: string;
   language: string;
-  duesPaise: number;
-  dueDate: Date | null;
-  batch: string | null;
+  isVendor?: boolean;
   notes?: string;
+  orders: Array<{
+    orderId: string;
+    status: string;
+    amountPaise: number;
+    awb?: string;
+    vendorCount?: number;
+    itemSummary: string;
+    placedDaysAgo: number;
+    dispatchedDaysAgo?: number;
+    deliveredDaysAgo?: number;
+  }>;
 }
 
 /** Documentation-range numbers (+91 99999 0xxxx) — not allocated to real
  *  subscribers, so a mis-dial during a demo cannot reach anyone. */
-const customers: SeedCustomer[] = [
-  { phone: "919999900101", name: "Aarti Sharma",     refNumber: "CB100101", dobDdmm: "1203", language: "hi", duesPaise: 450000, dueDate: inDays(4),   batch: "Silver Seller", notes: "Pending payment on 1947 one-rupee note order" },
-  { phone: "919999900102", name: "Rohit Verma",      refNumber: "CB100102", dobDdmm: "0507", language: "hi", duesPaise: 128000, dueDate: inDays(2),   batch: "Bronze Seller" },
-  { phone: "919999900103", name: "Neha Gupta",       refNumber: "CB100103", dobDdmm: "2311", language: "en", duesPaise: 0,      dueDate: null,        batch: "Gold Seller",   notes: "Fully paid" },
-  { phone: "919999900104", name: "Imran Qureshi",    refNumber: "CB100104", dobDdmm: "1408", language: "hi", duesPaise: 760000, dueDate: inDays(-3),  batch: "Silver Seller", notes: "Overdue, late fee applies" },
-  { phone: "919999900105", name: "Priya Nair",       refNumber: "CB100105", dobDdmm: "0202", language: "en", duesPaise: 215000, dueDate: inDays(7),   batch: "Bronze Seller" },
-  { phone: "919999900106", name: "Sandeep Yadav",    refNumber: "CB100106", dobDdmm: "3001", language: "hi", duesPaise: 99000,  dueDate: inDays(1),   batch: "Bronze Seller" },
-  { phone: "919999900107", name: "Kavita Joshi",     refNumber: "CB100107", dobDdmm: "1906", language: "hi", duesPaise: 530000, dueDate: inDays(5),   batch: "Gold Seller" },
-  { phone: "919999900108", name: "Arjun Menon",      refNumber: "CB100108", dobDdmm: "0709", language: "en", duesPaise: 0,      dueDate: null,        batch: "Silver Seller", notes: "Fully paid" },
-  { phone: "919999900109", name: "Ritu Bansal",      refNumber: "CB100109", dobDdmm: "2504", language: "hi", duesPaise: 310000, dueDate: inDays(3),   batch: "Bronze Seller" },
-  { phone: "919999900110", name: "Vikram Singh",     refNumber: "CB100110", dobDdmm: "1110", language: "hi", duesPaise: 185000, dueDate: inDays(-1),  batch: "Silver Seller", notes: "Overdue by one day" },
-  { phone: "919999900111", name: "Shalini Rao",      refNumber: "CB100111", dobDdmm: "0812", language: "en", duesPaise: 640000, dueDate: inDays(9),   batch: "Gold Seller" },
-  { phone: "919999900112", name: "Manish Tiwari",    refNumber: "CB100112", dobDdmm: "1705", language: "hi", duesPaise: 72000,  dueDate: inDays(6),   batch: "Bronze Seller" },
-  { phone: "919999900113", name: "Farhan Ali",       refNumber: "CB100113", dobDdmm: "2807", language: "hi", duesPaise: 425000, dueDate: inDays(2),   batch: "Silver Seller" },
-  { phone: "919999900114", name: "Deepa Krishnan",   refNumber: "CB100114", dobDdmm: "0403", language: "en", duesPaise: 0,      dueDate: null,        batch: "Bronze Seller", notes: "Fully paid" },
-  { phone: "919999900115", name: "Harpreet Kaur",    refNumber: "CB100115", dobDdmm: "2109", language: "hi", duesPaise: 890000, dueDate: inDays(-7),  batch: "Gold Seller",   notes: "Long overdue, escalate" },
-  { phone: "919999900116", name: "Suresh Patel",     refNumber: "CB100116", dobDdmm: "1301", language: "hi", duesPaise: 156000, dueDate: inDays(8),   batch: "Bronze Seller" },
-  { phone: "919999900117", name: "Ananya Das",       refNumber: "CB100117", dobDdmm: "0611", language: "en", duesPaise: 268000, dueDate: inDays(4),   batch: "Silver Seller" },
-  { phone: "919999900118", name: "Gaurav Malhotra",  refNumber: "CB100118", dobDdmm: "2902", language: "hi", duesPaise: 512000, dueDate: inDays(10),  batch: "Gold Seller" },
-  { phone: "919999900119", name: "Meera Iyer",       refNumber: "CB100119", dobDdmm: "1604", language: "en", duesPaise: 94000,  dueDate: inDays(1),   batch: "Bronze Seller" },
-  { phone: "919999900120", name: "Tarun Chauhan",    refNumber: "CB100120", dobDdmm: "0310", language: "hi", duesPaise: 338000, dueDate: inDays(-5),  batch: "Silver Seller", notes: "Overdue" },
-  { phone: "919999900121", name: "Pooja Agarwal",    refNumber: "CB100121", dobDdmm: "2206", language: "hi", duesPaise: 0,      dueDate: null,        batch: "Gold Seller",   notes: "Fully paid" },
-  { phone: "919999900122", name: "Nikhil Reddy",     refNumber: "CB100122", dobDdmm: "0905", language: "en", duesPaise: 720000, dueDate: inDays(12),  batch: "Gold Seller" },
-  { phone: "919999900123", name: "Swati Mishra",     refNumber: "CB100123", dobDdmm: "1812", language: "hi", duesPaise: 203000, dueDate: inDays(3),   batch: "Bronze Seller" },
-  { phone: "919999900124", name: "Ajay Thakur",      refNumber: "CB100124", dobDdmm: "2708", language: "hi", duesPaise: 147000, dueDate: inDays(5),   batch: "Silver Seller" },
-  { phone: "919999900125", name: "Lata Pillai",      refNumber: "CB100125", dobDdmm: "0107", language: "en", duesPaise: 596000, dueDate: inDays(6),   batch: "Gold Seller" },
+const contacts: SeedContact[] = [
+  { phone: "919999900101", name: "Aarti Sharma", dobDdmm: "1203", language: "hi",
+    orders: [{ orderId: "CB880141", status: "payment_pending", amountPaise: 450000, itemSummary: "1947 one rupee note", placedDaysAgo: 2 }] },
+  { phone: "919999900102", name: "Rohit Verma", dobDdmm: "0507", language: "hi",
+    orders: [{ orderId: "CB880142", status: "shipped", amountPaise: 128000, awb: "SR41820394", itemSummary: "Republic India coin set", placedDaysAgo: 6, dispatchedDaysAgo: 3 }] },
+  { phone: "919999900103", name: "Neha Gupta", dobDdmm: "2311", language: "en",
+    orders: [{ orderId: "CB880143", status: "delivered", amountPaise: 215000, awb: "SR41820401", itemSummary: "British India quarter anna", placedDaysAgo: 18, dispatchedDaysAgo: 15, deliveredDaysAgo: 9 }] },
+  { phone: "919999900104", name: "Imran Qureshi", dobDdmm: "1408", language: "hi", notes: "Called about a missing coin",
+    orders: [{ orderId: "CB880144", status: "delivered", amountPaise: 760000, awb: "SR41820415", vendorCount: 3, itemSummary: "Mixed lot, 3 sellers", placedDaysAgo: 14, dispatchedDaysAgo: 11, deliveredDaysAgo: 4 }] },
+  { phone: "919999900105", name: "Priya Nair", dobDdmm: "0202", language: "en",
+    orders: [{ orderId: "CB880145", status: "processing", amountPaise: 99000, itemSummary: "Commemorative 5 rupee coin", placedDaysAgo: 1 }] },
+  { phone: "919999900106", name: "Sandeep Yadav", dobDdmm: "3001", language: "hi",
+    orders: [{ orderId: "CB880146", status: "payment_pending", amountPaise: 310000, itemSummary: "Hyderabad state rupee", placedDaysAgo: 4 }] },
+  { phone: "919999900107", name: "Kavita Joshi", dobDdmm: "1906", language: "hi",
+    orders: [{ orderId: "CB880147", status: "shipped", amountPaise: 530000, awb: "SR41820428", vendorCount: 2, itemSummary: "Two-seller banknote lot", placedDaysAgo: 8, dispatchedDaysAgo: 2 }] },
+  { phone: "919999900108", name: "Arjun Menon", dobDdmm: "0709", language: "en",
+    orders: [{ orderId: "CB880148", status: "delivered", amountPaise: 185000, awb: "SR41820433", itemSummary: "Gupta period replica", placedDaysAgo: 25, dispatchedDaysAgo: 22, deliveredDaysAgo: 17 }] },
+  { phone: "919999900109", name: "Ritu Bansal", dobDdmm: "2504", language: "hi",
+    orders: [{ orderId: "CB880149", status: "rto", amountPaise: 640000, awb: "SR41820440", itemSummary: "Princely state coin", placedDaysAgo: 30, dispatchedDaysAgo: 26 }] },
+  { phone: "919999900110", name: "Vikram Singh", dobDdmm: "1110", language: "hi",
+    orders: [{ orderId: "CB880150", status: "processing", amountPaise: 72000, itemSummary: "Coin capsule accessories", placedDaysAgo: 2 }] },
+  { phone: "919999900111", name: "Shalini Rao", dobDdmm: "0812", language: "en",
+    orders: [{ orderId: "CB880151", status: "payment_pending", amountPaise: 890000, itemSummary: "Rare 1000 rupee note", placedDaysAgo: 5 }] },
+  { phone: "919999900112", name: "Manish Tiwari", dobDdmm: "1705", language: "hi",
+    orders: [{ orderId: "CB880152", status: "shipped", amountPaise: 156000, awb: "SR41820455", itemSummary: "Mughal era coin", placedDaysAgo: 7, dispatchedDaysAgo: 1 }] },
+  { phone: "919999900113", name: "Farhan Ali", dobDdmm: "2807", language: "hi",
+    orders: [{ orderId: "CB880153", status: "delivered", amountPaise: 425000, awb: "SR41820461", itemSummary: "Note bundle, 100 pieces", placedDaysAgo: 20, dispatchedDaysAgo: 17, deliveredDaysAgo: 12 }] },
+  { phone: "919999900114", name: "Deepa Krishnan", dobDdmm: "0403", language: "en",
+    orders: [{ orderId: "CB880154", status: "processing", amountPaise: 268000, vendorCount: 2, itemSummary: "Two-seller coin lot", placedDaysAgo: 1 }] },
+  { phone: "919999900115", name: "Harpreet Kaur", dobDdmm: "2109", language: "hi",
+    orders: [{ orderId: "CB880155", status: "payment_pending", amountPaise: 512000, itemSummary: "Victoria Empress rupee", placedDaysAgo: 9 }] },
+  { phone: "919999900116", name: "Suresh Patel", dobDdmm: "1301", language: "hi",
+    orders: [{ orderId: "CB880156", status: "shipped", amountPaise: 94000, awb: "SR41820478", itemSummary: "Coin album", placedDaysAgo: 5, dispatchedDaysAgo: 2 }] },
+  { phone: "919999900117", name: "Ananya Das", dobDdmm: "0611", language: "en",
+    orders: [{ orderId: "CB880157", status: "delivered", amountPaise: 338000, awb: "SR41820482", itemSummary: "Danish India coin", placedDaysAgo: 22, dispatchedDaysAgo: 19, deliveredDaysAgo: 14 }] },
+  { phone: "919999900118", name: "Gaurav Malhotra", dobDdmm: "2902", language: "hi",
+    orders: [{ orderId: "CB880158", status: "processing", amountPaise: 720000, itemSummary: "Silver rupee collection", placedDaysAgo: 3 }] },
+  { phone: "919999900119", name: "Meera Iyer", dobDdmm: "1604", language: "en",
+    orders: [{ orderId: "CB880159", status: "shipped", amountPaise: 203000, awb: "SR41820495", vendorCount: 4, itemSummary: "Four-seller mixed lot", placedDaysAgo: 10, dispatchedDaysAgo: 4 }] },
+  { phone: "919999900120", name: "Tarun Chauhan", dobDdmm: "0310", language: "hi",
+    orders: [{ orderId: "CB880160", status: "payment_pending", amountPaise: 147000, itemSummary: "Error coin, off-centre strike", placedDaysAgo: 6 }] },
+  { phone: "919999900121", name: "Pooja Agarwal", dobDdmm: "2206", language: "hi",
+    orders: [{ orderId: "CB880161", status: "delivered", amountPaise: 596000, awb: "SR41820502", itemSummary: "Pre-independence note set", placedDaysAgo: 28, dispatchedDaysAgo: 25, deliveredDaysAgo: 20 }] },
+  { phone: "919999900122", name: "Nikhil Reddy", dobDdmm: "0905", language: "en", isVendor: true, notes: "Vendor — asks about monthly payout",
+    orders: [] },
+  { phone: "919999900123", name: "Swati Mishra", dobDdmm: "1812", language: "hi", isVendor: true, notes: "Vendor",
+    orders: [] },
+  { phone: "919999900124", name: "Ajay Thakur", dobDdmm: "2708", language: "hi",
+    orders: [{ orderId: "CB880162", status: "cancelled", amountPaise: 185000, itemSummary: "Cancelled with 10% deduction", placedDaysAgo: 12 }] },
+  { phone: "919999900125", name: "Lata Pillai", dobDdmm: "0107", language: "en",
+    orders: [
+      { orderId: "CB880163", status: "delivered", amountPaise: 128000, awb: "SR41820515", itemSummary: "Coin holder pack", placedDaysAgo: 40, dispatchedDaysAgo: 37, deliveredDaysAgo: 32 },
+      { orderId: "CB880164", status: "shipped", amountPaise: 445000, awb: "SR41820528", itemSummary: "Republic proof set", placedDaysAgo: 6, dispatchedDaysAgo: 2 },
+    ] },
 ];
+
 
 /**
  * Coinbazzar knowledge base — taken from the business's own support doc.
@@ -203,37 +240,72 @@ const knowledgeBase = [
 async function main(): Promise<void> {
   console.log("Seeding mock dataset...");
 
-  // Clear in dependency order — recipients and events reference the rest.
+  // Clear in dependency order — recipients, events and orders reference
+  // the rest.
   await prisma.campaignRecipient.deleteMany();
   await prisma.callEvent.deleteMany();
   await prisma.transcript.deleteMany();
   await prisma.call.deleteMany();
   await prisma.campaign.deleteMany();
+  await prisma.order.deleteMany();
   await prisma.contact.deleteMany();
   await prisma.knowledgeBase.deleteMany();
 
-  for (const c of customers) {
-    await prisma.contact.create({ data: c });
+  let orderCount = 0;
+  for (const c of contacts) {
+    const contact = await prisma.contact.create({
+      data: {
+        phone: c.phone,
+        name: c.name,
+        dobDdmm: c.dobDdmm,
+        language: c.language,
+        isVendor: c.isVendor ?? false,
+        notes: c.notes,
+      },
+    });
+    for (const o of c.orders) {
+      await prisma.order.create({
+        data: {
+          orderId: o.orderId,
+          contactId: contact.id,
+          status: o.status,
+          amountPaise: o.amountPaise,
+          awb: o.awb ?? null,
+          vendorCount: o.vendorCount ?? 1,
+          itemSummary: o.itemSummary,
+          placedAt: inDays(-o.placedDaysAgo),
+          dispatchedAt: o.dispatchedDaysAgo != null ? inDays(-o.dispatchedDaysAgo) : null,
+          deliveredAt: o.deliveredDaysAgo != null ? inDays(-o.deliveredDaysAgo) : null,
+        },
+      });
+      orderCount++;
+    }
   }
-  console.log(`  ${customers.length} mock customers`);
+  console.log(`  ${contacts.length} contacts, ${orderCount} orders`);
 
   // The one real number used for live testing stays out of the repo.
   const testPhone = (process.env.TEST_CONTACT_PHONE || "").replace(/\D/g, "");
   if (testPhone) {
-    await prisma.contact.create({
+    const t = await prisma.contact.create({
       data: {
         phone: testPhone,
         name: process.env.TEST_CONTACT_NAME || "Test Caller",
-        refNumber: "CB100999",
         dobDdmm: process.env.TEST_CONTACT_DOB || "0101",
         language: "hi",
-        duesPaise: 450000,
-        dueDate: inDays(3),
-        batch: "Silver Seller",
         notes: "Live test contact — populated from .env, never committed",
       },
     });
-    console.log(`  + 1 live test contact (…${testPhone.slice(-4)})`);
+    await prisma.order.create({
+      data: {
+        orderId: "CB880999",
+        contactId: t.id,
+        status: "payment_pending",
+        amountPaise: 450000,
+        itemSummary: "1947 one rupee note",
+        placedAt: inDays(-2),
+      },
+    });
+    console.log(`  + 1 live test contact (…${testPhone.slice(-4)}) with order CB880999`);
   } else {
     console.log("  (no TEST_CONTACT_PHONE set — skipping live test contact)");
   }
@@ -243,8 +315,8 @@ async function main(): Promise<void> {
   }
   console.log(`  ${knowledgeBase.length} knowledge base entries`);
 
-  const total = await prisma.contact.count();
-  console.log(`Done. ${total} contacts total.`);
+  const [c, o] = await Promise.all([prisma.contact.count(), prisma.order.count()]);
+  console.log(`Done. ${c} contacts, ${o} orders.`);
 }
 
 main()

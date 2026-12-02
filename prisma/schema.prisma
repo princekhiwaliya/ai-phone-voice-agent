@@ -16,29 +16,53 @@ datasource db {
 // ─────────────────────────────────────────────────────────────
 
 model Contact {
-  id          String   @id @default(cuid())
+  id        String   @id @default(cuid())
   // Digits only, with country code, e.g. "919999900101"
-  phone       String   @unique
-  name        String
-  // Use-case specific reference the caller can quote to verify
-  // themselves (student/registration/enrolment number).
-  refNumber   String   @unique
-  // Knowledge factor asked during inbound verification. Never read out,
-  // only compared. Mock data only.
-  dobDdmm     String?
-  language    String   @default("hi")
-  // Outstanding dues in paise (integer — no float money).
-  duesPaise   Int      @default(0)
-  dueDate     DateTime?
-  batch       String?
-  notes       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  phone     String   @unique
+  name      String
+  language  String   @default("hi")
+  // Knowledge factor for inbound verification. Never read out, only
+  // compared. Mock data only.
+  dobDdmm   String?
+  // Vendors get shorter replies and ask about payouts, not deliveries.
+  isVendor  Boolean  @default(false)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
+  orders     Order[]
   calls      Call[]
   recipients CampaignRecipient[]
+}
 
-  @@index([refNumber])
+// Coinbazzar is prepaid-only, so there is no such thing as an ongoing
+// "balance due" — money arrives before an order exists. What does happen
+// is an order whose payment never completed, which is what the outbound
+// reminder campaign targets.
+model Order {
+  id          String    @id @default(cuid())
+  // What the caller quotes on the phone, e.g. "CB880141".
+  orderId     String    @unique
+  contactId   String
+  // payment_pending | processing | shipped | delivered | rto | cancelled
+  status      String    @default("processing")
+  amountPaise Int
+  // Shiprocket tracking number, once dispatched.
+  awb         String?
+  // Coinbazzar splits an order across sellers; each parcel tracks
+  // separately. Callers ring up confused when only part arrives.
+  vendorCount Int       @default(1)
+  itemSummary String
+  placedAt    DateTime  @default(now())
+  dispatchedAt DateTime?
+  deliveredAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([contactId])
+  @@index([status])
 }
 
 model KnowledgeBase {
