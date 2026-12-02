@@ -62,6 +62,21 @@ const customers: SeedCustomer[] = [
   { phone: "919999900125", name: "Lata Pillai",      refNumber: "CB100125", dobDdmm: "0107", language: "en", duesPaise: 596000, dueDate: inDays(6),   batch: "Gold Seller" },
 ];
 
+/**
+ * Coinbazzar knowledge base — taken from the business's own support doc.
+ *
+ * That doc was written for a CHAT bot, so a few things had to be adapted
+ * for a phone call, where the agent cannot show or receive anything:
+ *   - "share photos/videos" becomes "we'll send a WhatsApp link, reply
+ *     there with the photos", since a caller cannot attach a photo
+ *   - links are never read out digit by digit; the agent offers to send
+ *     them instead
+ *   - "every link must be clickable" simply does not apply on a call
+ *
+ * Nothing here is invented. Where the source doc is silent (for example
+ * on seller commission rates), there is no entry, so the agent declines
+ * rather than guessing.
+ */
 const knowledgeBase = [
   {
     title: "Greeting",
@@ -75,71 +90,113 @@ const knowledgeBase = [
     category: "FAQ",
     sortOrder: 5,
     content:
-      "Coinbazzar is an online marketplace for collectible coins, old currency notes and philately items. Buyers and sellers deal through the platform; Coinbazzar handles payment and delivery.",
+      "Coinbazzar.com is a multi-vendor online marketplace for rare coins, banknotes, bundles, numismatic collectibles and accessories. " +
+      "We sell our own stock and partner seller stock through the platform.",
   },
   {
-    title: "Payment methods",
-    category: "Pricing",
+    title: "We do not buy coins from individuals",
+    category: "Policy",
+    sortOrder: 6,
+    content:
+      "Coinbazzar does NOT buy old coins or notes from individuals. If a caller wants to SELL, tell them we do not buy, and that they can register as a vendor on Collection Yatra. " +
+      "Do not read the web address out loud on a call — offer to send the Collection Yatra registration link on WhatsApp instead.",
+  },
+  {
+    title: "No price valuations",
+    category: "Policy",
+    sortOrder: 7,
+    content:
+      "We do NOT provide price valuations or estimates for old coins and notes, and never predict future value. " +
+      'Say: "Sorry sir, hum purane coins aur notes ki valuation nahi karte." Then suggest listing the item on Collection Yatra to get offers from buyers.',
+  },
+  {
+    title: "Payment — prepaid only, no COD",
+    category: "Policy",
     sortOrder: 10,
     content:
-      "Accepted: UPI, net banking, debit and credit cards, and wallet balance. Cash on delivery is NOT available. " +
-      "Never ask a caller for card numbers, CVV, UPI PIN or OTP on a call — payment is always completed by the customer on the website or app.",
+      "Only prepaid orders are accepted. Cash on Delivery is NOT available. " +
+      'If a caller asks for COD, say: "Sorry sir, hum Cash on Delivery nahi dete, sirf prepaid orders lete hain. Agar payment mein koi dikkat hai to bataiye." ' +
+      "Payment options are UPI, bank transfer and online payment. Never ask for card numbers, CVV, UPI PIN or OTP on a call — payment is always completed by the customer themselves.",
   },
   {
-    title: "Payment due dates and late fee",
+    title: "Order cancellation",
     category: "Policy",
     sortOrder: 15,
     content:
-      "Payment is due within 7 days of order confirmation. After the due date a late fee of 2 percent of the order value is charged per week, capped at 10 percent. Orders unpaid after 21 days are cancelled and the item returns to the seller.",
+      "Once an order is placed it cannot be cancelled. " +
+      "If the customer still wants to go ahead after you have explained that, cancellation is allowed with a 10 percent deduction from the order total. " +
+      "The same 10 percent deduction applies to accidental or mistaken orders. Do not promise a full refund. " +
+      'Phrase this as the customer\'s choice, never as them being difficult — say "agar aap phir bhi cancel karna chahte hain", not "agar aap zidd karein".',
   },
   {
-    title: "Delivery time",
-    category: "FAQ",
+    title: "Returns and refunds",
+    category: "Policy",
     sortOrder: 20,
     content:
-      "Dispatch happens within 2 working days of payment. Delivery takes 4 to 7 working days within India. Remote pin codes can take up to 10 working days. Tracking details are sent by SMS and email.",
+      "Returns are accepted ONLY if the item is not as described, or not genuine. " +
+      "Returns are NOT accepted for change of mind, mistaken orders, or any other reason. " +
+      "Shipping charges are never refunded, for return-to-origin or for customer returns. " +
+      "A refund or reshipment happens only after the item comes back and is checked.",
   },
   {
-    title: "Return and refund policy",
+    title: "Damaged, wrong or missing items",
     category: "Policy",
     sortOrder: 25,
     content:
-      "Returns are accepted within 7 days of delivery only if the item does not match its listing description. Refunds reach the original payment method in 5 to 7 working days. Items damaged after delivery are not eligible.",
+      "We need clear photos or video of the product and the packaging — for a missing item, video of the parcel being opened. " +
+      "On a call the caller cannot send these, so tell them we will send a WhatsApp message and ask them to reply there with the photos. " +
+      "We check with the seller and respond within 24 hours. Do not promise a refund on the call; say it will be resolved after checking with the seller.",
   },
   {
-    title: "Seller listing fee",
-    category: "Pricing",
+    title: "Delivery time and tracking",
+    category: "FAQ",
     sortOrder: 30,
     content:
-      "Listing an item is free. Coinbazzar charges a commission on a completed sale: 10 percent for Bronze sellers, 7 percent for Silver, and 5 percent for Gold. Seller tier is based on completed sales in the last 12 months.",
+      "Orders are delivered within 3 to 7 days after dispatch. Tracking is shared once the parcel ships, over WhatsApp, email or chat. " +
+      "If a parcel is delayed or not yet picked up, tell the customer the expected pickup date and ask them to check tracking later. " +
+      "Offer to send the tracking link on WhatsApp rather than reading it out.",
   },
   {
-    title: "How to become a seller",
+    title: "Orders split across vendors",
     category: "FAQ",
     sortOrder: 35,
     content:
-      "Register on the website, complete KYC with PAN and a bank account, then list items with clear photographs. Approval usually takes 2 working days.",
+      "Coinbazzar is multi-vendor, so one order can be split between several sellers. Those items ship separately and each parcel has its own tracking ID. " +
+      "If a customer says only part of their order arrived, explain this is normal and that the remaining parcels have their own tracking.",
   },
   {
-    title: "Item authenticity",
+    title: "Serial numbers on 'same or similar' listings",
     category: "Policy",
     sortOrder: 40,
     content:
-      "Sellers are responsible for the authenticity of what they list. Coinbazzar does not certify or grade coins. A buyer who believes an item is misrepresented should raise a dispute within 7 days of delivery.",
+      'If a product page says "same and similar piece available", the serial number may not match the photograph. ' +
+      "We send a similar rare piece, but exact serial numbers can vary. Explain this politely if a caller complains about a serial number.",
   },
   {
-    title: "Support hours",
-    category: "FAQ",
+    title: "Vendor payouts",
+    category: "Policy",
     sortOrder: 45,
     content:
-      "Customer support is available Monday to Saturday, 10 AM to 7 PM IST. Calls outside these hours are handled by this automated assistant, and a human callback is scheduled for the next working day.",
+      "Vendor payouts are monthly, processed between the 1st and the 5th of each month. " +
+      "If a vendor calls before the 5th about a delay, apologise, say data for the month is still being prepared, and that the payout will be processed before the 5th. " +
+      "Keep replies to vendors short — they already know the process.",
+  },
+  {
+    title: "Order ID is needed",
+    category: "FAQ",
+    sortOrder: 50,
+    content:
+      "For any order question, an Order ID or AWB tracking number is needed. If the caller has not given one, ask for it before checking anything. " +
+      "Read any number back as separate digits in English so it is clear over the phone.",
   },
   {
     title: "Out of scope",
     category: "Policy",
-    sortOrder: 50,
+    sortOrder: 55,
     content:
-      "This assistant does not give coin valuations, investment advice, or price predictions, and cannot change an order, issue a refund, or waive a late fee. For any of these, schedule a human callback.",
+      "This assistant cannot give coin valuations, investment advice or price predictions, cannot buy items from callers, cannot change or cancel an order by itself, " +
+      "cannot issue a refund, and cannot confirm live order status without a human checking. For any of these, offer a human callback. " +
+      "Never link to any website other than Coinbazzar, and Collection Yatra for people who want to sell.",
   },
 ];
 
