@@ -185,6 +185,16 @@ export class CallSession {
       return;
     }
 
+    // start() can take a couple of seconds (the disclosure phrase has to
+    // be synthesised), and a caller can hang up inside that window. If
+    // they did, close() has already run and ended the agent — replaying
+    // buffered audio into it now would be work after teardown.
+    if (this.closed) {
+      this.preBuffer = [];
+      this.preBufferBytes = 0;
+      return;
+    }
+
     // Replay whatever the caller said while we were booting.
     this.agentReady = true;
     if (this.preBuffer.length) {

@@ -81,7 +81,7 @@ export class SarvamTTS implements TTSClient {
       speech_sample_rate: 22050, // closest Sarvam supports to our 24k
       // Bulbul v2 = newest. Falls back to v1 automatically if v2
       // unavailable in user's plan.
-      model: "bulbul:v2",
+      model: "bulbul:v3",
       // Mixed code-switch handling. "Mixed" tells the model to expect
       // English+Indic in the same sentence (e.g. order numbers).
       // Default treats text as the target_language_code only, which
@@ -188,12 +188,17 @@ function normalizeLang(language: string | undefined): string {
   return "hi-IN";
 }
 
-/** Bulbul v2 active speaker pool (refreshed Q4 2025). */
+/**
+ * Bulbul v3 speaker pool.
+ *
+ * v2 was deprecated (the API returns HTTP 400 telling you to move to
+ * v3), and v3 did not merely add voices — it replaced the roster. The
+ * v2 flagship "anushka", plus manisha, vidya, arya, abhilash, karun and
+ * others, do not exist in v3 at all. This list is the one the API
+ * itself reported on 2 Dec 2026, so it is authoritative rather than
+ * copied from docs.
+ */
 const SARVAM_SPEAKERS_FEMALE = [
-  "anushka",
-  "manisha",
-  "vidya",
-  "arya",
   "ritu",
   "priya",
   "neha",
@@ -204,16 +209,10 @@ const SARVAM_SPEAKERS_FEMALE = [
   "shreya",
   "roopa",
   "tanya",
-  "shruti",
-  "suhani",
-  "kavitha",
-  "rupali",
 ];
 const SARVAM_SPEAKERS_MALE = [
-  "abhilash",
-  "karun",
-  "hitesh",
   "aditya",
+  "ashutosh",
   "rahul",
   "rohan",
   "amit",
@@ -225,75 +224,95 @@ const SARVAM_SPEAKERS_MALE = [
   "kabir",
   "aayan",
   "shubh",
-  "ashutosh",
   "advait",
   "anand",
   "tarun",
-  "sunny",
-  "mani",
-  "gokul",
-  "vijay",
-  "mohit",
-  "rehan",
-  "soham",
 ];
 
-/** Map voice IDs (we accept Sarvam names directly + map legacy
- *  Google/OpenAI/Bulbul-v1 voice names so saved configs don't break).
- *  Falls back to "anushka" — Bulbul v2's flagship female voice. */
+/**
+ * Accept a Sarvam v3 speaker directly, and map names from other
+ * providers (and from Bulbul v1/v2) onto the closest v3 voice, so an
+ * existing config does not hard-fail after the roster change.
+ * Falls back to "priya".
+ */
 function normalizeSpeaker(voiceId: string | undefined): string {
-  if (!voiceId) return "anushka";
+  if (!voiceId) return "priya";
   const lower = voiceId.toLowerCase();
-  // Direct hit on a current v2 speaker
+
   if (
     SARVAM_SPEAKERS_FEMALE.includes(lower) ||
     SARVAM_SPEAKERS_MALE.includes(lower)
   ) {
     return lower;
   }
-  // Legacy Bulbul v1 names → closest v2 equivalents
-  const v1ToV2: Record<string, string> = {
-    meera: "anushka",
-    pavithra: "manisha",
+
+  // Retired Bulbul v1/v2 names → nearest v3 voice.
+  const legacy: Record<string, string> = {
+    anushka: "priya",
+    manisha: "neha",
+    vidya: "ritu",
+    arya: "kavya",
+    shruti: "shreya",
+    suhani: "simran",
+    kavitha: "kavya",
+    rupali: "roopa",
+    abhilash: "aditya",
+    karun: "rahul",
+    hitesh: "amit",
+    sunny: "rohan",
+    mani: "manan",
+    gokul: "anand",
+    vijay: "varun",
+    mohit: "amit",
+    rehan: "kabir",
+    soham: "shubh",
+    meera: "priya",
+    pavithra: "neha",
     maitreyi: "ritu",
     diya: "priya",
     misha: "shreya",
     maya: "neha",
-    arvind: "abhilash",
+    arvind: "aditya",
     amol: "rohan",
     amartya: "rahul",
     neel: "amit",
     vian: "sumit",
     arjun: "rahul",
   };
-  if (v1ToV2[lower]) return v1ToV2[lower];
-  // Google → Sarvam mapping (preserve gender/character)
-  if (lower.includes("neural2-a") || lower.includes("wavenet-a")) return "anushka";
-  if (lower.includes("neural2-d") || lower.includes("wavenet-d")) return "priya";
+  if (legacy[lower]) return legacy[lower];
+
+  // Microsoft Edge voice ids (hi-IN-SwaraNeural, hi-IN-MadhurNeural).
+  if (lower.includes("swara")) return "priya";
+  if (lower.includes("madhur")) return "aditya";
+
+  // Google → Sarvam (preserve gender).
+  if (lower.includes("neural2-a") || lower.includes("wavenet-a")) return "priya";
+  if (lower.includes("neural2-d") || lower.includes("wavenet-d")) return "ritu";
   if (lower.includes("neural2-b") || lower.includes("wavenet-b")) return "rahul";
   if (lower.includes("neural2-c") || lower.includes("wavenet-c")) return "rohan";
-  // OpenAI → Sarvam mapping
-  if (lower === "alloy" || lower === "shimmer") return "anushka";
-  if (lower === "nova" || lower === "fable") return "priya";
-  if (lower === "onyx" || lower === "echo" || lower === "ash") return "abhilash";
-  if (lower === "sage" || lower === "ballad") return "manisha";
+
+  // OpenAI → Sarvam.
+  if (lower === "alloy" || lower === "shimmer") return "priya";
+  if (lower === "nova" || lower === "fable") return "ritu";
+  if (lower === "onyx" || lower === "echo" || lower === "ash") return "aditya";
+  if (lower === "sage" || lower === "ballad") return "neha";
   if (lower === "coral") return "shreya";
-  return "anushka";
+
+  return "priya";
 }
 
-/** Curated voice list for the Settings UI dropdown — Bulbul v2 picks
- *  ordered by quality + variety. (Full list is 44 voices; UI shows top 12.) */
+/** Curated subset for a settings dropdown. */
 export const SARVAM_VOICES = [
-  { id: "anushka", label: "Anushka · Female (flagship, warm)" },
-  { id: "manisha", label: "Manisha · Female (professional)" },
-  { id: "vidya", label: "Vidya · Female (clear, neutral)" },
-  { id: "priya", label: "Priya · Female (youthful)" },
+  { id: "priya", label: "Priya · Female (warm, default)" },
   { id: "neha", label: "Neha · Female (soft)" },
+  { id: "ritu", label: "Ritu · Female (clear, neutral)" },
   { id: "shreya", label: "Shreya · Female (expressive)" },
-  { id: "abhilash", label: "Abhilash · Male (deep, mature)" },
-  { id: "karun", label: "Karun · Male (warm)" },
+  { id: "kavya", label: "Kavya · Female (youthful)" },
+  { id: "simran", label: "Simran · Female (friendly)" },
+  { id: "aditya", label: "Aditya · Male (authoritative)" },
   { id: "rahul", label: "Rahul · Male (neutral)" },
   { id: "rohan", label: "Rohan · Male (friendly)" },
-  { id: "aditya", label: "Aditya · Male (authoritative)" },
   { id: "amit", label: "Amit · Male (conversational)" },
+  { id: "dev", label: "Dev · Male (calm)" },
+  { id: "varun", label: "Varun · Male (energetic)" },
 ];

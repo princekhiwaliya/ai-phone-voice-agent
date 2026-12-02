@@ -192,17 +192,18 @@ export class SarvamSTT implements STTClient {
       // Sarvam expects multipart with the audio file + form fields.
       // language_code="unknown" enables auto-detection across all
       // 11 Indic + en-IN; faster than enumerating each.
-      const wav = pcmToWav(audio, 16000);
+      // The WAV header must declare the rate the samples are ACTUALLY
+      // at. This was hardcoded to 16000 while the pipeline runs at
+      // 24000, so Sarvam was told 1.5 seconds of speech was 1 second —
+      // wrong pitch and tempo, and badly degraded accuracy. It fails
+      // quietly as "the model mishears things", which is the worst kind
+      // of bug to chase.
+      const wav = pcmToWav(audio, SARVAM_INPUT_RATE);
       const u8 = new Uint8Array(wav.length);
       u8.set(wav);
       const form = new FormData();
       form.append("file", new Blob([u8], { type: "audio/wav" }), "audio.wav");
-      form.append(
-        "language_code",
-        this.cfg.language && this.cfg.language !== "auto"
-          ? this.cfg.language
-          : "unknown",
-      );
+      form.append("language_code", normalizeSttLang(this.cfg.language));
       // saarika:v2.5 is current as of Q4 2025 (v2 deprecated). The
       // model field accepts an override via cfg.sttModel for users who
       // want to pin an older version, but defaults to the latest.
@@ -348,4 +349,38 @@ function pcmToWav(pcm: Buffer, sampleRate: number): Buffer {
   header.write("data", 36);
   header.writeUInt32LE(dataLen, 40);
   return Buffer.concat([header, pcm]);
+}
+
+/** The rate the agent pipeline hands us PCM at. Must match
+ *  CallingAgent's TTS_AUDIO_SAMPLE_RATE and the Exotel bridge. */
+const SARVAM_INPUT_RATE = parseInt(
+  process.env.AGENT_AUDIO_SAMPLE_RATE || "24000",
+  10,
+);
+
+/**
+ * Sarvam accepts only "unknown" or a full BCP-47-ish Indic code such as
+ * "hi-IN". A bare "hi" is rejected with HTTP 400, which surfaces as the
+ * caller simply never being understood.
+ *
+ * "unknown" is the better default here anyway: it turns on Sarvam's own
+ * language detection, and this agent is expected to handle Hindi,
+ * English and Hinglish in the same call.
+ */
+const SARVAM_STT_LANGS = new Set([
+  "unknown", "hi-IN", "bn-IN", "kn-IN", "ml-IN", "mr-IN", "od-IN",
+  "pa-IN", "ta-IN", "te-IN", "en-IN", "gu-IN", "as-IN", "ur-IN",
+  "ne-IN", "kok-IN", "mai-IN", "sd-IN", "doi-IN", "sa-IN",
+  "brx-IN", "ks-IN", "mni-IN", "sat-IN",
+]);
+
+function normalizeSttLang(lang: string | undefined): string {
+  if (!lang) return "unknown";
+  const l = lang.trim();
+  if (l === "auto" || l === "") return "unknown";
+  if (SARVAM_STT_LANGS.has(l)) return l;
+  // "hi" -> "hi-IN", "en" -> "en-IN", "hi_IN" -> "hi-IN"
+  const base = l.replace("_", "-").split("-")[0].toLowerCase();
+  const candidate = `${base}-IN`;
+  return SARVAM_STT_LANGS.has(candidate) ? candidate : "unknown";
 }

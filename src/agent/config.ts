@@ -84,7 +84,10 @@ export function loadAgentConfig(
       env("DEEPGRAM_API_KEY") ||
       env("HUGGINGFACE_API_KEY"),
     sttModel: env("STT_MODEL"),
-    sttLanguage: env("STT_LANGUAGE") || "hi",
+    // "unknown" turns on the provider's own language detection, which is
+    // what a Hindi/English/Hinglish agent wants — pinning one language
+    // makes the other one transcribe badly.
+    sttLanguage: env("STT_LANGUAGE") || "unknown",
 
     llmProvider,
     llmApiKey: keyMap[llmProvider] || null,
