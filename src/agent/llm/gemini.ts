@@ -88,13 +88,23 @@ export class GeminiLLM implements LLMClient {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      const text = leftover + decoder.decode(value, { stream: true });
+      // Normalise CRLF first. The endpoint separates SSE events with
+      // \r\n\r\n, so splitting on "\n\n" alone matched nothing: every
+      // event accumulated in `leftover` and the generator completed
+      // without yielding a single token — no text, no tool call, and no
+      // error either, which made it look like the model had replied
+      // with an empty string.
+      const text = (leftover + decoder.decode(value, { stream: true })).replace(
+        /\r\n/g,
+        "\n",
+      );
       const events = text.split("\n\n");
       leftover = events.pop() || "";
-      for (const ev of events) {
-        if (!ev.startsWith("data: ")) continue;
-        const payload = ev.slice(6).trim();
-        if (!payload) continue;
+      for (const rawEv of events) {
+        const ev = rawEv.trim();
+        if (!ev.startsWith("data:")) continue;
+        const payload = ev.slice(ev.indexOf(":") + 1).trim();
+        if (!payload || payload === "[DONE]") continue;
         try {
           const json = JSON.parse(payload);
           const cand = json?.candidates?.[0];
