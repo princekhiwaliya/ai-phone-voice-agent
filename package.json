@@ -1,0 +1,41 @@
+{
+  "name": "ai-phone-voice-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bilingual (Hindi/English) AI phone voice agent over Exotel AgentStream — inbound + outbound, with traceability, parallel campaigns and provider fallbacks.",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p .",
+    "start": "node dist/src/index.js",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio",
+    "db:seed": "tsx scripts/seed.ts",
+    "loadtest": "tsx loadtest/run.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "msedge-tts": "1.3.4",
+    "p-queue": "^8.1.0",
+    "papaparse": "^5.5.3",
+    "undici": "^7.0.0",
+    "ws": "^8.18.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.0.0",
+    "@types/papaparse": "^5.5.2",
+    "@types/ws": "^8.5.13",
+    "prisma": "^6.19.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

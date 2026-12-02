@@ -1,0 +1,43 @@
+# ─── Secrets — NEVER commit ───
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# ─── Dependencies / build ───
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# ─── Data (mock DB is seeded, not committed) ───
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+prisma/dev.db*
+
+# ─── Runtime artifacts ───
+recordings/
+uploads/
+logs/
+*.log
+loadtest/results/
+
+# ─── Internal planning notes — NOT part of the submission ───
+# These reference private infrastructure (server IPs, SSH aliases, paths)
+# and internal strategy. Kept local on purpose.
+PLAN.md
+WHATSAPP-CALLING-SETUP.md
+EXOTEL-PLAN.md
+Screenshot.png
+*.webp
+
+# ─── OS / editor ───
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
