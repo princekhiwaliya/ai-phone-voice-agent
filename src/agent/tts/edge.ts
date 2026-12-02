@@ -60,9 +60,20 @@ export class EdgeTTS implements TTSClient {
     const voice = this.cfg.voiceId || "hi-IN-MadhurNeural";
     const tts = new MsEdgeTTS();
 
-    // RAW-16khz-16bit-mono-pcm matches our LINEAR16 pipeline exactly —
-    // saves the WAV-header strip we have to do for Google TTS.
-    await tts.setMetadata(voice, OUTPUT_FORMAT.RAW_16KHZ_16BIT_MONO_PCM);
+    // ⚠️ BROKEN AS OF 2 Dec 2026 — measured against the live endpoint,
+    // not assumed. Microsoft's Edge read-aloud service no longer returns
+    // the raw PCM formats to this client: both raw-24khz-16bit-mono-pcm
+    // and raw-16khz-16bit-mono-pcm close the stream with 0 bytes and
+    // "no turn.end received", while audio-24khz-48kbitrate-mono-mp3
+    // returns ~19KB for the same sentence. Reviving Edge here therefore
+    // means decoding MP3 to PCM, which needs a decoder this project does
+    // not carry yet. Until then prefer sarvam / google / elevenlabs,
+    // which emit 24 kHz PCM directly.
+    //
+    // The rate below was 16 kHz, inherited from a project whose media
+    // bridge ran at 16 kHz. This pipeline is 24 kHz, so even if raw PCM
+    // did come back, playback would have run about 1.5x too fast.
+    await tts.setMetadata(voice, OUTPUT_FORMAT.RAW_24KHZ_16BIT_MONO_PCM);
 
     // toStream returns a node Readable. Convert chunks to Buffers and
     // yield. The library's stream emits raw PCM frames — perfect for us.

@@ -348,7 +348,7 @@ export class CallingAgent {
         (cfg.llmProvider === "claude" || cfg.llmProvider === "anthropic"
           ? "claude-haiku-4-5"
           : cfg.llmProvider === "gemini"
-            ? "gemini-2.5-flash"
+            ? "gemini-3.5-flash-lite"
             : cfg.llmProvider === "openai"
               ? "gpt-4o-mini"
               : "llama-3.3-70b-versatile"),
