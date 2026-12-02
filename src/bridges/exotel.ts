@@ -182,7 +182,7 @@ export class ExotelBridge {
         const media = (msg.media || {}) as Record<string, unknown>;
         const payload = String(media.payload || "");
         if (!payload) return;
-        let pcm = Buffer.from(payload, "base64");
+        let pcm: Buffer = Buffer.from(payload, "base64");
         if (this.wireRate !== AGENT_RATE) {
           pcm = resamplePcm16(pcm, this.wireRate, AGENT_RATE);
         }
